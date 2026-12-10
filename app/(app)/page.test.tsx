@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
 
-import Home from "@/app/page";
+import Home from "@/app/(app)/page";
 
 test("홈 화면은 시작 안내 제목과 배포 링크를 보여준다", () => {
   render(<Home />);
