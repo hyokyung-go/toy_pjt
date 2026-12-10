@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowDownIcon, ArrowUpIcon, ArrowUpRightIcon, LockIcon, PlusIcon } from "lucide-react";
 
@@ -85,6 +85,8 @@ export function ResumeEditor({ initial }: { initial: EditorData }) {
   const [pending, setPending] = useState<Pending | null>(null);
   const [deleting, setDeleting] = useState<{ item: EditorItem; busy: boolean; failed: boolean } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [toggling, setToggling] = useState(false);
+  const deleteBusy = useRef(false);
   const origin = useSyncExternalStore(noop, readOrigin, serverOrigin);
 
   const version = versions[cur];
@@ -227,6 +229,7 @@ export function ResumeEditor({ initial }: { initial: EditorData }) {
   const toggle = (item: EditorItem, visible: boolean) =>
     guard(async () => {
       setOpen(null);
+      setToggling(true);
       try {
         const res = await setItemHidden(version.id, item.id, !visible);
         if (!res.ok) return setToast(res.message);
@@ -234,11 +237,14 @@ export function ResumeEditor({ initial }: { initial: EditorData }) {
         touched(res.updatedOn, visible ? `버전 ${n}에 보이게 했습니다.` : `버전 ${n}에서 숨겼습니다. 내용은 지워지지 않습니다.`);
       } catch {
         setToast("바꾸지 못했습니다.");
+      } finally {
+        setToggling(false);
       }
     });
 
   const confirmDelete = async () => {
     if (!deleting) return;
+    deleteBusy.current = true;
     setDeleting({ ...deleting, busy: true, failed: false });
     try {
       const res = await deleteItem(deleting.item.id);
@@ -250,6 +256,8 @@ export function ResumeEditor({ initial }: { initial: EditorData }) {
       touched(res.updatedOn, "삭제했습니다. 세 버전 모두에서 사라졌습니다.");
     } catch {
       setDeleting({ ...deleting, busy: false, failed: true });
+    } finally {
+      deleteBusy.current = false;
     }
   };
 
@@ -432,7 +440,7 @@ export function ResumeEditor({ initial }: { initial: EditorData }) {
                           </Badge>
                         )}
                         <label className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                          <Switch size="sm" checked={!isHidden} aria-label={`버전 ${n}에 보이기`} onCheckedChange={(v) => toggle(item, v)} />
+                          <Switch size="sm" checked={!isHidden} disabled={toggling} aria-label={`버전 ${n}에 보이기`} onCheckedChange={(v) => toggle(item, v)} />
                           <span aria-hidden="true">보이기</span>
                         </label>
                         <Button type="button" variant="ghost" size="icon-sm" aria-label="위로" disabled={index === 0} onClick={() => move(item, -1)}>
@@ -483,7 +491,7 @@ export function ResumeEditor({ initial }: { initial: EditorData }) {
         </AlertDialogContent>
       </AlertDialog>
 
-      <AlertDialog open={deleting !== null} onOpenChange={(v) => { if (!v && !deleting?.busy) setDeleting(null); }}>
+      <AlertDialog open={deleting !== null} onOpenChange={(v) => { if (!v && !deleteBusy.current) setDeleting(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
