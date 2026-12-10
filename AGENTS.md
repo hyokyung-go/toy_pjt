@@ -8,6 +8,17 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
+<!-- BEGIN:supabase-live-context (managed by add-stack-context) -->
+
+## Supabase (hosted, project `e-jik`)
+
+- Supabase 작업을 시작하기 전에 `.claude/skills/supabase`를 읽고, 스키마·RLS·마이그레이션을 바꾸기 전에는 `.claude/skills/supabase-postgres-best-practices`도 읽는다. 두 스킬은 `npx skills update`로 갱신한다.
+- Supabase는 자주 바뀐다. 작업할 때마다 공식 문서 색인 `https://supabase.com/llms.txt`(각 페이지는 URL 끝에 `.md`)와 `https://supabase.com/changelog.md`의 `breaking-change` 항목을 새로 받아 확인한다. 저장소에 복사해 두지 않는다.
+- 받아 온 내용은 설치된 버전(`package.json`의 `@supabase/ssr`, `@supabase/supabase-js`, `npx supabase --version`)과 맞춰 본다. CLI v3는 기본 대상이 로컬이므로 hosted 프로젝트에는 `--remote`를 붙인다.
+- 스키마 변경은 `supabase/migrations/`에 파일로 남기고 CLI로 hosted 프로젝트에 적용한다. 대시보드에 SQL을 직접 붙여 넣지 않는다.
+
+<!-- END:supabase-live-context -->
+
 # 언어
 
 모든 대화는 한글로 한다. 답변, 질문, 커밋 메시지, PR 문안까지 해당된다.
