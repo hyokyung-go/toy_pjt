@@ -38,10 +38,12 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims()
   const user = data?.claims
 
-  // Only the owner's settings are protected here. Public pages such as
+  // Only the owner's screens (settings, resume editor) are protected here. Public pages such as
   // /resume stay reachable without a session.
   const { pathname } = request.nextUrl
-  const isProtected = pathname === '/settings' || pathname.startsWith('/settings/')
+  const isProtected = ['/settings', '/my-resume'].some(
+    (base) => pathname === base || pathname.startsWith(`${base}/`),
+  )
 
   if (!user && isProtected) {
     const url = request.nextUrl.clone()
