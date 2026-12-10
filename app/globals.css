@@ -7,7 +7,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
+  --font-sans: var(--font-inter), var(--font-noto-sans-kr), ui-sans-serif, sans-serif;
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -115,6 +115,59 @@
   --sidebar-accent-foreground: oklch(0.988 0.003 106.5);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.58 0.031 107.3);
+}
+
+/* 공개 이력서 색 테마: 이력서 안에서만 semantic token을 덮어쓴다. */
+[data-resume-theme="black"] {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.967 0 0);
+  --secondary-foreground: oklch(0.145 0 0);
+  --muted: oklch(0.967 0 0);
+  --muted-foreground: oklch(0.52 0 0);
+  --border: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+}
+
+[data-resume-theme="blue"] {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.2 0.03 265);
+  --primary: oklch(0.488 0.243 264.376);
+  --primary-foreground: oklch(0.97 0.014 254.604);
+  --secondary: oklch(0.97 0.014 254.604);
+  --secondary-foreground: oklch(0.2 0.03 265);
+  --muted: oklch(0.97 0.014 254.604);
+  --muted-foreground: oklch(0.52 0.03 260);
+  --border: oklch(0.93 0.02 255);
+  --ring: oklch(0.7 0.1 260);
+}
+
+[data-resume-theme="red"] {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.2 0.02 20);
+  --primary: oklch(0.55 0.215 27);
+  --primary-foreground: oklch(0.985 0.01 20);
+  --secondary: oklch(0.97 0.014 20);
+  --secondary-foreground: oklch(0.2 0.02 20);
+  --muted: oklch(0.97 0.014 20);
+  --muted-foreground: oklch(0.52 0.03 20);
+  --border: oklch(0.93 0.02 20);
+  --ring: oklch(0.7 0.1 25);
+}
+
+[data-resume-theme="beige"] {
+  --background: oklch(0.975 0.014 85);
+  --foreground: oklch(0.24 0.025 60);
+  --primary: oklch(0.45 0.06 60);
+  --primary-foreground: oklch(0.98 0.01 85);
+  --secondary: oklch(0.94 0.022 82);
+  --secondary-foreground: oklch(0.24 0.025 60);
+  --muted: oklch(0.94 0.022 82);
+  --muted-foreground: oklch(0.5 0.035 70);
+  --border: oklch(0.89 0.025 80);
+  --ring: oklch(0.7 0.04 70);
 }
 
 @layer base {
