@@ -1,30 +1,32 @@
-import { render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/resume-data", () => ({
-  resume: {
-    name: "오하늘",
-    role: "프론트엔드 엔지니어 · 경력 4년",
-    summary: "결제 화면을 만들었습니다.",
-    email: "haneul.oh@example.com",
-    links: [],
-    experience: [
-      {
-        period: "2022.01 – 현재",
-        organization: "구름커머스",
-        title: "프론트엔드 엔지니어",
-        highlights: ["결제 전환율 2.1%p 개선"],
-      },
-    ],
-    projects: [],
-    skills: [],
-    education: [],
-    certifications: [],
-    updatedAt: "2026.12.01",
-  },
+const getPublicResume = vi.fn(async (_code?: string) => ({
+  name: "오하늘",
+  role: "프론트엔드 엔지니어 · 경력 4년",
+  summary: "결제 화면을 만들었습니다.",
+  email: "haneul.oh@example.com",
+  links: [],
+  experience: [
+    {
+      period: "2022.01 – 현재",
+      organization: "구름커머스",
+      title: "프론트엔드 엔지니어",
+      highlights: ["결제 전환율 2.1%p 개선"],
+    },
+  ],
+  projects: [],
+  skills: [],
+  education: [],
+  certifications: [],
+  updatedAt: "2026.12.01",
 }));
 
-const { default: ResumePage, metadata } = await import("@/app/resume/page");
+vi.mock("@/lib/resume-source", () => ({
+  getPublicResume: (code?: string) => getPublicResume(code),
+}));
+
+const { default: ResumePage, generateMetadata } = await import("@/app/resume/page");
 
 async function renderPage(params: Record<string, string | string[]>) {
   render(await ResumePage({ searchParams: Promise.resolve(params) }));
@@ -59,11 +61,24 @@ describe("/resume 페이지", () => {
     expect(await renderPage({ theme: "BLUE" })).toHaveAttribute("data-resume-theme", "blue");
   });
 
-  it("탭 제목에 이력서 주인의 이름이 들어간다", () => {
-    expect(String(metadata.title)).toContain("오하늘");
+  it("v 값이 없으면 버전 1을, 있으면 그 코드를 이력서 읽기에 넘긴다", async () => {
+    await renderPage({});
+    expect(getPublicResume).toHaveBeenLastCalledWith(undefined);
+    cleanup();
+    await renderPage({ v: "k7q2m4", theme: "blue" });
+    expect(getPublicResume).toHaveBeenLastCalledWith("k7q2m4");
   });
 
-  it("검색 엔진에는 노출하지 않는다", () => {
+  it("페이지에 테마나 버전을 바꾸는 컨트롤이 없다", async () => {
+    await renderPage({ v: "k7q2m4" });
+    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+    expect(screen.queryByRole("tab")).not.toBeInTheDocument();
+    expect(document.body.innerHTML).not.toContain("k7q2m4");
+  });
+
+  it("탭 제목에 이력서 주인의 이름이 들어가고 검색 엔진에는 노출하지 않는다", async () => {
+    const metadata = await generateMetadata({ searchParams: Promise.resolve({}) });
+    expect(String(metadata.title)).toContain("오하늘");
     expect(metadata.robots).toMatchObject({ index: false, follow: false });
   });
 });
